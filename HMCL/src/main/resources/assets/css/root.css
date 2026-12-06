@@ -1939,6 +1939,41 @@
 
 /*******************************************************************************
  *                                                                             *
+ * Plugin README                                                               *
+ *                                                                             *
+ ******************************************************************************/
+
+.plugin-readme-text {
+    -fx-control-inner-background: -monet-surface;
+    -fx-text-fill: -monet-on-surface;
+    -fx-highlight-fill: -monet-primary;
+    -fx-highlight-text-fill: -monet-on-primary;
+    -fx-background-color: -monet-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.plugin-readme-text .content {
+    -fx-background-color: -monet-surface;
+    -fx-background-radius: 4;
+}
+
+.plugin-readme-html {
+    -fx-background-color: -monet-surface;
+    -fx-background-radius: 4;
+    -fx-padding: 8;
+}
+
+.plugin-readme-html Text {
+    -fx-fill: -monet-on-surface;
+}
+
+.plugin-readme-html .html-hyperlink {
+    -fx-fill: -monet-primary;
+}
+
+/*******************************************************************************
+ *                                                                             *
  * Tooltip                                                                     *
  *                                                                             *
  ******************************************************************************/

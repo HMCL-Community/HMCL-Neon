@@ -18,11 +18,16 @@
 package org.jackhuang.hmcl.ui.main;
 
 import com.jfoenix.controls.JFXButton;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import org.jackhuang.hmcl.FXThreadTestSupport;
 import org.jackhuang.hmcl.setting.LauncherSettings;
 import org.jackhuang.hmcl.setting.SettingsManager;
@@ -37,11 +42,19 @@ import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Guards CE-specific feedback content and theme-aware action button colors.
 @EnabledIf("org.jackhuang.hmcl.JavaFXLauncher#isStarted")
 @NotNullByDefault
 public final class CommunityUiRegressionTest {
+    /// Dark surface used by the README theme-style assertions.
+    private static final Color DARK_SURFACE = Color.web("#101010");
+
+    /// Dark on-surface text color used by the README theme-style assertions.
+    private static final Color DARK_ON_SURFACE = Color.web("#f1f1f1");
+
     /// Keeps the feedback page focused on the maintained GitHub contact without upstream chat links.
     @Test
     public void feedbackPageContainsOnlyGitHubFeedbackSection() throws ReflectiveOperationException {
@@ -81,5 +94,57 @@ public final class CommunityUiRegressionTest {
 
             assertEquals(Color.web("#f1f1f1"), button.getTextFill());
         });
+    }
+
+    /// Renders the plugin README text area with the active theme surface and text colors.
+    @Test
+    public void pluginReadmeTextAreaUsesThemeColors() {
+        FXThreadTestSupport.runOnFxThread(() -> {
+            TextArea area = PluginStorePage.newReadmeTextArea("# Plugin README");
+            StackPane root = createDarkRoot(area);
+            root.applyCss();
+            root.layout();
+
+            Region content = assertInstanceOf(Region.class, area.lookup(".content"));
+            assertNotNull(content.getBackground());
+            assertEquals(DARK_SURFACE, content.getBackground().getFills().get(0).getFill());
+            assertTrue(area.lookupAll(".text").stream()
+                    .filter(Text.class::isInstance)
+                    .map(Text.class::cast)
+                    .anyMatch(text -> DARK_ON_SURFACE.equals(text.getFill())));
+        });
+    }
+
+    /// Renders HTML plugin README text with the active theme text color.
+    @Test
+    public void pluginReadmeHtmlUsesThemeTextColor() {
+        FXThreadTestSupport.runOnFxThread(() -> {
+            Node rendered = PluginStorePage.renderHtmlReadme(
+                    "<p>Plugin README</p>",
+                    "https://example.com/README.md"
+            );
+            StackPane root = createDarkRoot(rendered);
+            root.applyCss();
+            root.layout();
+
+            TextFlow flow = assertInstanceOf(TextFlow.class, rendered);
+            Text text = assertInstanceOf(Text.class, flow.getChildren().get(0));
+            assertEquals(DARK_ON_SURFACE, text.getFill());
+        });
+    }
+
+    /// Creates a dark-themed scene root for README CSS assertions.
+    ///
+    /// @param content node that should resolve the plugin README theme styles
+    /// @return root attached to a scene loading the launcher stylesheet
+    private static StackPane createDarkRoot(Node content) {
+        StackPane root = new StackPane(content);
+        root.setStyle("-monet-surface: #101010;"
+                + "-monet-on-surface: #f1f1f1;"
+                + "-monet-primary: #d0d0d0;"
+                + "-monet-on-primary: #101010;");
+        Scene scene = new Scene(root, 400, 300);
+        scene.getStylesheets().add(FXUtils.class.getResource("/assets/css/root.css").toExternalForm());
+        return root;
     }
 }
