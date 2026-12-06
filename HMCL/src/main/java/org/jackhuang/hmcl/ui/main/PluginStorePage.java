@@ -1162,14 +1162,26 @@ public class PluginStorePage extends VBox implements DecoratorPage, PageAware {
                 status.setText("");
                 status.setVisible(false);
                 status.setManaged(false);
-                TextArea text = new TextArea(readme);
-                text.setEditable(false);
-                text.setWrapText(true);
-                text.setPrefRowCount(16);
-                text.setMaxHeight(360);
-                container.getChildren().setAll(text);
+                container.getChildren().setAll(newReadmeTextArea(readme));
             }
         }).start();
+    }
+
+    /// Creates a read-only README text area whose colors follow the active launcher theme.
+    ///
+    /// A plain [TextArea] keeps the Modena light control palette because the launcher themes do not
+    /// override `-fx-base`, so the README would stay a white block in dark mode.
+    ///
+    /// @param readme bounded README Markdown or plain text
+    /// @return non-editable, wrapped text area carrying the plugin README theme style class
+    static TextArea newReadmeTextArea(String readme) {
+        TextArea text = new TextArea(readme);
+        text.getStyleClass().add("plugin-readme-text");
+        text.setEditable(false);
+        text.setWrapText(true);
+        text.setPrefRowCount(16);
+        text.setMaxHeight(360);
+        return text;
     }
 
     /// Renders HTML README content off the JavaFX thread using the launcher's existing HTML renderer.
@@ -1203,10 +1215,13 @@ public class PluginStorePage extends VBox implements DecoratorPage, PageAware {
 
     /// Converts HTML into a JavaFX text flow with clickable links.
     ///
+    /// The returned flow carries the plugin README theme style class because raw [javafx.scene.text.Text]
+    /// nodes otherwise keep their default black fill in dark mode.
+    ///
     /// @param html HTML source
     /// @param baseUri base URI for relative resources
     /// @return rendered JavaFX node
-    private static Node renderHtmlReadme(String html, String baseUri) {
+    static Node renderHtmlReadme(String html, String baseUri) {
         Document document = parseSafeReadmeHtml(html, baseUri);
         HTMLRenderer renderer = new HTMLRenderer(uri -> {
             if (isSafeExternalLink(uri.toString())) {
@@ -1217,7 +1232,9 @@ public class PluginStorePage extends VBox implements DecoratorPage, PageAware {
             renderer.appendNode(node);
         }
         renderer.mergeLineBreaks();
-        return renderer.render();
+        Node rendered = renderer.render();
+        rendered.getStyleClass().add("plugin-readme-html");
+        return rendered;
     }
 
     /// Parses repository HTML while removing elements that could automatically load remote resources.
